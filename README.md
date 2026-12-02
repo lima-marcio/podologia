@@ -23,21 +23,24 @@ Backend **.NET 10** (minimal API + EF Core + PostgreSQL + JWT) e frontend **Reac
 | Acompanhamentos (registrar) | ✔ | | ✔ |
 | Fluxo de caixa | ✔ | ✔ | |
 
-## Rodar com Docker
+## Rodar
+Banco e API no Docker; frontend direto no Windows pelo Vite.
 ```powershell
 Copy-Item .env.example .env   # ajuste senhas e JWT_KEY
-docker compose up -d --build
+docker compose up -d --build  # Postgres + API (API em http://localhost:5080)
+cd frontend; npm install; npm run dev
 ```
-Acesse http://podologia.localhost (`*.localhost` aponta para a própria máquina nos navegadores atuais; a porta é `WEB_PORT`, padrão 80) e entre com `ADMIN_EMAIL` / `ADMIN_PASSWORD` do `.env`.
+Acesse http://localhost:8100 (ou http://podologia.localhost:8100) e entre com `ADMIN_EMAIL` / `ADMIN_PASSWORD` do `.env`.
+O Vite encaminha `/api` para a API em `localhost:5080`. O terminal do `npm run dev` precisa ficar aberto.
 Depois cadastre os profissionais em **Usuários** (perfil Profissional, com os dias de atendimento).
 
 As migrations rodam automaticamente na subida da API. Os dados ficam no volume `podologia_pgdata`.
 
-## Desenvolvimento local
+## API fora do Docker (depuração)
 ```powershell
-docker compose up -d db                                    # só o Postgres
+docker compose up -d db                                    # só o Postgres (pare o container da API se estiver rodando)
 dotnet run --project backend/src/Podologia.Api --urls http://localhost:5080
-cd frontend; npm install; npm run dev                      # http://localhost:5173 (proxy /api -> 5080)
+cd frontend; npm run dev                                   # http://localhost:8100 (proxy /api -> 5080)
 ```
 Em desenvolvimento a API usa `appsettings.Development.json` (admin `admin@clinica.com` / `Admin@123`).
 A senha do Postgres em `appsettings.json` é `podologia`; se o `.env` usar outra, ajuste a connection string.
