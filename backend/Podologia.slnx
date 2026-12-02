@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Podologia.Api/Podologia.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Podologia.Tests/Podologia.Tests.csproj" />
+  </Folder>
+</Solution>
