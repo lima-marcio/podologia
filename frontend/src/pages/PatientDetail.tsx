@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { useAuth } from '../auth/AuthContext'
+import { AnamnesisSection } from '../components/AnamnesisSection'
+import { PatientAlerts } from '../components/PatientAlerts'
 import { PatientForm } from '../components/PatientForm'
 import { Alert, Badge, Button, Empty, Loading, PageHeader } from '../components/ui'
 import { api } from '../lib/api'
@@ -12,6 +14,7 @@ export default function PatientDetail() {
   const { id } = useParams()
   const { hasRole, user } = useAuth()
   const [editing, setEditing] = useState(false)
+  const [alertsKey, setAlertsKey] = useState(0)
   const [note, setNote] = useState('')
   const [noteError, setNoteError] = useState<string | null>(null)
   const patient = useData(() => api.get<Patient>(`/patients/${id}`), [id])
@@ -53,6 +56,9 @@ export default function PatientDetail() {
           </Link>
         )}
       </PageHeader>
+      <div className="-mt-3 mb-6">
+        <PatientAlerts patientId={p.id} refreshKey={alertsKey} />
+      </div>
 
       <div className="grid gap-6 xl:grid-cols-[340px_1fr]">
         <aside className="space-y-6">
@@ -97,6 +103,8 @@ export default function PatientDetail() {
         </aside>
 
         <div className="space-y-6">
+          {hasRole('Admin', 'Profissional') && <AnamnesisSection patientId={p.id} onSaved={() => setAlertsKey((k) => k + 1)} />}
+
           <section className="card">
             <h2 className="border-b border-line px-6 py-4 text-xl">Acompanhamentos</h2>
             {canWriteFollowUp && (

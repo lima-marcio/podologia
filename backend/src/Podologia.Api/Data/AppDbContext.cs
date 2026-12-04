@@ -1,5 +1,8 @@
 using Microsoft.EntityFrameworkCore;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Podologia.Api.Domain;
+using Podologia.Api.Features.Anamnesis;
 
 namespace Podologia.Api.Data;
 
@@ -14,6 +17,13 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<FollowUp> FollowUps => Set<FollowUp>();
     public DbSet<CashEntry> CashEntries => Set<CashEntry>();
     public DbSet<StockMovement> StockMovements => Set<StockMovement>();
+    public DbSet<AnamnesisRecord> Anamneses => Set<AnamnesisRecord>();
+
+    /// <summary>Serialização do conteúdo da anamnese (coluna jsonb), com enums como texto.</summary>
+    private static readonly JsonSerializerOptions ContentJson = new(JsonSerializerDefaults.Web)
+    {
+        Converters = { new JsonStringEnumConverter() },
+    };
 
     protected override void ConfigureConventions(ModelConfigurationBuilder b)
     {
@@ -39,5 +49,17 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         m.Entity<CashEntry>().HasIndex(c => c.Date);
         // Garante no banco um único lançamento automático por consulta.
         m.Entity<CashEntry>().HasIndex(c => c.AppointmentId).IsUnique().HasFilter("\"AppointmentId\" IS NOT NULL");
+
+        var anamnesis = m.Entity<AnamnesisRecord>();
+        anamnesis.ToTable("Anamneses");
+        anamnesis.HasIndex(a => new { a.PatientId, a.Version }).IsUnique();
+        // Histórico clínico nunca é apagado em cascata.
+        anamnesis.HasOne(a => a.Patient).WithMany().HasForeignKey(a => a.PatientId).OnDelete(DeleteBehavior.Restrict);
+        anamnesis.HasOne(a => a.Professional).WithMany().HasForeignKey(a => a.ProfessionalId).OnDelete(DeleteBehavior.Restrict);
+        anamnesis.Property(a => a.Content)
+            .HasColumnType("jsonb")
+            .HasConversion(
+                v => JsonSerializer.Serialize(v, ContentJson),
+                s => JsonSerializer.Deserialize<AnamnesisContent>(s, ContentJson)!);
     }
 }

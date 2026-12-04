@@ -7,6 +7,7 @@ using Microsoft.IdentityModel.Tokens;
 using Podologia.Api.Auth;
 using Podologia.Api.Data;
 using Podologia.Api.Domain;
+using Podologia.Api.Features.Anamnesis;
 using Podologia.Api.Features.Appointments;
 using Podologia.Api.Features.Cash;
 using Podologia.Api.Features.Catalog;
@@ -64,6 +65,7 @@ builder.Services.AddScoped<TokenService>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<AppointmentService>();
 builder.Services.AddScoped<CompletionService>();
+builder.Services.AddScoped<AnamnesisService>();
 
 var app = builder.Build();
 
@@ -98,6 +100,7 @@ app.UseAuthorization();
 app.MapGet("/api/health", () => Results.Ok(new { status = "ok" })).AllowAnonymous();
 app.MapUsers();
 app.MapPatients();
+app.MapAnamnesis();
 app.MapCatalog();
 app.MapAppointments();
 app.MapCash();

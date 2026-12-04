@@ -23,4 +23,9 @@ public static class DbLocks
     public static Task LockProfessionalScheduleAsync(this AppDbContext db, int professionalId) => IsPostgres(db)
         ? db.Database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock(7001, {professionalId})")
         : Task.CompletedTask;
+
+    /// <summary>Serializa a numeração de versões da anamnese de um paciente até o fim da transação.</summary>
+    public static Task LockPatientAnamnesisAsync(this AppDbContext db, int patientId) => IsPostgres(db)
+        ? db.Database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock(7002, {patientId})")
+        : Task.CompletedTask;
 }

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '../auth/AuthContext'
+import { PatientAlerts } from './PatientAlerts'
 import { api } from '../lib/api'
 import { fmtTime, fmtWeekday, money, parseLocal, qty, statusLabel, statusTone } from '../lib/format'
 import type { Appointment, AppointmentStatus, Professional, Supply } from '../lib/types'
@@ -115,6 +116,9 @@ export function AppointmentDetail({
             {a.serviceName} com <strong>{a.professionalName}</strong>
           </p>
           {a.patientPhone && <p className="text-sm text-muted">Tel.: {a.patientPhone}</p>}
+          <div className="mt-2">
+            <PatientAlerts patientId={a.patientId} />
+          </div>
         </div>
         <div className="text-right">
           <Badge className={statusTone[a.status]}>{statusLabel[a.status]}</Badge>

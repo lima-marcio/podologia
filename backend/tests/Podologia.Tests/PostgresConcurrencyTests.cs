@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Podologia.Api.Data;
 using Podologia.Api.Domain;
+using Podologia.Api.Features.Anamnesis;
 using Podologia.Api.Features.Appointments;
 
 namespace Podologia.Tests;
@@ -118,6 +119,26 @@ public class PostgresConcurrencyTests
             Assert.Equal(1, results.Count(r => r.Ok));
             await using var check = NewContext();
             Assert.Equal(1, await check.Appointments.CountAsync(a => a.Start == start));
+        }
+        finally { Gate.Release(); }
+    }
+
+    [Fact]
+    public async Task ConcurrentAnamnesis_GetsDistinctVersions()
+    {
+        if (Conn is null) return;
+        await Gate.WaitAsync();
+        try
+        {
+            await ResetAsync();
+            var results = await Task.WhenAll(Enumerable.Range(0, 6).Select(async _ =>
+            {
+                await using var db = NewContext();
+                return await new AnamnesisService(db).CreateVersionAsync(100, 100, new SaveAnamnesisDto(AnamnesisServiceTests.Sample(), true));
+            }));
+
+            Assert.All(results, r => Assert.True(r.Ok, r.Error?.Message));
+            Assert.Equal([1, 2, 3, 4, 5, 6], results.Select(r => r.Value!.Version).Order());
         }
         finally { Gate.Release(); }
     }

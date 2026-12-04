@@ -68,8 +68,9 @@ public static class PatientEndpoints
         {
             var p = await db.Patients.FindAsync(id);
             if (p is null) return Results.NotFound();
-            if (await db.Appointments.AnyAsync(a => a.PatientId == id) || await db.FollowUps.AnyAsync(f => f.PatientId == id))
-                return Results.Conflict(new { message = "Paciente possui consultas ou acompanhamentos e não pode ser excluído." });
+            if (await db.Appointments.AnyAsync(a => a.PatientId == id) || await db.FollowUps.AnyAsync(f => f.PatientId == id)
+                || await db.Anamneses.AnyAsync(a => a.PatientId == id))
+                return Results.Conflict(new { message = "Paciente possui consultas, acompanhamentos ou ficha de anamnese e não pode ser excluído." });
             db.Patients.Remove(p);
             await db.SaveChangesAsync();
             return Results.NoContent();
